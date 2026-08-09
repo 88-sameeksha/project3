@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoPulse - School Welfare & Environmental Portal</title>
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Interactive Particle Background Canvas -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- ==========================================
+       LOGIN & REGISTRATION SCREEN (AUTH OVERLAY)
+       ========================================== -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-container glass-card">
+      <div class="auth-header">
+        <div class="logo-icon-wrapper large">
+          <i class="fa-solid fa-leaf"></i>
+        </div>
+        <h2>Welcome to <span class="gradient-text">EcoPulse</span></h2>
+        <p>School Environmental Welfare & Activity Control Platform</p>
+      </div>
+
+      <!-- Role Selection Switcher -->
+      <div class="role-selector">
+        <button class="role-btn active" data-role="Student"><i class="fa-solid fa-graduation-cap"></i> Student</button>
+        <button class="role-btn" data-role="Teacher"><i class="fa-solid fa-chalkboard-user"></i> Teacher / Admin</button>
+      </div>
+
+      <!-- Login / Register Mode Toggle -->
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="authLoginTabBtn">Login</button>
+        <button class="auth-tab-btn" id="authRegisterTabBtn">Register New Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="styled-form auth-form">
+        <input type="hidden" id="loginRole" value="Student">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="student@school.edu" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary glow-btn full-width"><i class="fa-solid fa-right-to-bracket"></i> Login to Portal</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="styled-form auth-form hidden">
+        <input type="hidden" id="registerRole" value="Student">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="e.g. Aarav Sharma" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="student@school.edu" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Create password" required>
+        </div>
+        <div class="form-group" id="gradeGroup">
+          <label>Grade & Section</label>
+          <input type="text" id="regGrade" placeholder="e.g. Grade 10-A">
+        </div>
+        <div class="form-group hidden" id="deptGroup">
+          <label>Department / Subject</label>
+          <input type="text" id="regDept" placeholder="e.g. Science & Welfare Board">
+        </div>
+        <button type="submit" class="btn btn-success glow-btn full-width"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MAIN APP SHELL (NAVBAR & CONTENT)
+       ========================================== -->
+  <div id="appShell" class="app-shell hidden">
+
+    <!-- Top Navigation Header -->
+    <header class="glass-header">
+      <div class="nav-container">
+        <div class="logo-group">
+          <div class="logo-icon-wrapper">
+            <i class="fa-solid fa-leaf logo-icon"></i>
+            <span class="logo-pulse"></span>
+          </div>
+          <div class="logo-text">
+            <span class="brand-title">Eco<span class="gradient-text">Pulse</span></span>
+            <span class="brand-sub" id="navRoleSub">Student Environment & Welfare Hub</span>
+          </div>
+        </div>
+
+        <!-- Student Navigation Tabs -->
+        <nav class="nav-tabs" id="studentNavTabs">
+          <button class="nav-btn active" data-tab="overview"><i class="fa-solid fa-chart-line"></i> Dashboard</button>
+          <button class="nav-btn" data-tab="waste"><i class="fa-solid fa-recycle"></i> Waste Mgmt</button>
+          <button class="nav-btn" data-tab="trees"><i class="fa-solid fa-tree"></i> Tree Drives</button>
+          <button class="nav-btn" data-tab="donations"><i class="fa-solid fa-hand-holding-heart"></i> Donations</button>
+          <button class="nav-btn" data-tab="events"><i class="fa-solid fa-calendar-check"></i> Events & Vol.</button>
+          <button class="nav-btn" data-tab="leaderboard"><i class="fa-solid fa-trophy"></i> Leaderboards</button>
+          <button class="nav-btn" data-tab="certificates"><i class="fa-solid fa-award"></i> Certificates</button>
+        </nav>
+
+        <!-- Teacher Navigation Tabs -->
+        <nav class="nav-tabs hidden" id="teacherNavTabs">
+          <button class="nav-btn active" data-tab="teacherControl"><i class="fa-solid fa-sliders"></i> Teacher Control Panel</button>
+          <button class="nav-btn" data-tab="events"><i class="fa-solid fa-calendar-check"></i> Programs & Drives</button>
+          <button class="nav-btn" data-tab="leaderboard"><i class="fa-solid fa-trophy"></i> Student Leaderboard</button>
+          <button class="nav-btn" data-tab="certificates"><i class="fa-solid fa-award"></i> Certificates Console</button>
+        </nav>
+
+        <!-- Actions & Profile Badge -->
+        <div class="nav-actions">
+          <button id="resetDataBtn" class="action-circle-btn danger-glow" title="Reset All Data">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+          <button id="themeToggleBtn" class="action-circle-btn" title="Toggle Theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <div class="student-profile-badge" id="studentBadgeBtn">
+            <span class="student-avatar" id="navAvatar">🌱</span>
+            <div class="student-info">
+              <span class="student-name" id="navStudentName">Student Leader</span>
+              <span class="student-points" id="navPointsContainer"><i class="fa-solid fa-bolt gold-icon"></i> <span id="navPoints">0</span> Pts</span>
+            </div>
+            <span class="level-pill" id="navLevelPill">Seedling</span>
+          </div>
+          <button id="logoutBtn" class="btn btn-sm btn-secondary" title="Logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- HERO METRICS STRIP -->
+      <section class="hero-stats-strip">
+        <div class="hero-card glass-card float-animation">
+          <div class="stat-icon-box green">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+          <div class="stat-details">
+            <h3 class="counter" id="statTrees">0</h3>
+            <p>Trees Planted</p>
+          </div>
+          <span class="trend-badge positive">Active drives</span>
+        </div>
+
+        <div class="hero-card glass-card float-animation delay-1">
+          <div class="stat-icon-box teal">
+            <i class="fa-solid fa-arrows-spin"></i>
+          </div>
+          <div class="stat-details">
+            <h3 class="counter" id="statWaste">0 <small>kg</small></h3>
+            <p>Waste Recycled</p>
+          </div>
+          <span class="trend-badge positive">Waste arcade</span>
+        </div>
+
+        <div class="hero-card glass-card float-animation delay-2">
+          <div class="stat-icon-box purple">
+            <i class="fa-solid fa-box-open"></i>
+          </div>
+          <div class="stat-details">
+            <h3 class="counter" id="statDonations">0</h3>
+            <p>Items Donated</p>
+          </div>
+          <span class="trend-badge positive">Welfare pledges</span>
+        </div>
+
+        <div class="hero-card glass-card float-animation delay-3">
+          <div class="stat-icon-box gold">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div class="stat-details">
+            <h3 class="counter" id="statHours">0</h3>
+            <p>Volunteer Hours</p>
+          </div>
+          <span class="trend-badge positive">Registered shifts</span>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TEACHER CONTROL PANEL (EXCLUSIVE TEACHER VIEW)
+           ========================================== -->
+      <section id="teacherControl" class="tab-pane">
+        <div class="section-title-wrapper flex-between">
+          <div>
+            <h2><i class="fa-solid fa-sliders text-gold"></i> Teacher Activity & Program Control Center</h2>
+            <p>Full administrative control to create, edit, modify, or delete initiatives and award student points.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="document.getElementById('createEventModal').showModal()"><i class="fa-solid fa-plus"></i> Add Event Program</button>
+            <button class="btn btn-success" onclick="document.getElementById('createCampaignModal').showModal()"><i class="fa-solid fa-recycle"></i> Add Waste Scheme</button>
+          </div>
+        </div>
+
+        <div class="teacher-grid">
+          <!-- Control Column 1: Manage Active Event Programs -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-list-check text-cyan"></i> Manage Initiative Programs</h3>
+              <span class="db-status-tag"><i class="fa-solid fa-lock"></i> Teacher Control</span>
+            </div>
+            <div class="admin-table-wrapper">
+              <table class="rankings-table">
+                <thead>
+                  <tr>
+                    <th>Program Title</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Volunteers</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="teacherEventsBody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Control Column 2: Manage Waste Schemes & Saplings -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-recycle text-teal"></i> Waste Schemes & Saplings</h3>
+              <button class="btn btn-sm btn-primary" onclick="document.getElementById('plantTreeModal').showModal()"><i class="fa-solid fa-seedling"></i> Add Sapling</button>
+            </div>
+            <div id="teacherSchemesContainer">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Student Commendation & Donation Verification -->
+        <div class="teacher-grid mt-4">
+          <!-- Student Commendation & Award Points Form -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-award text-gold"></i> Student Commendation & Points Manager</h3>
+            </div>
+            <form id="teacherAwardForm" class="styled-form">
+              <div class="form-group">
+                <label>Select Student</label>
+                <select id="awardStudentSelect" required>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Bonus Points to Award</label>
+                  <input type="number" id="awardBonusPts" placeholder="50" required>
+                </div>
+                <div class="form-group">
+                  <label>Award Badge (Optional)</label>
+                  <select id="awardBadgeSelect">
+                    <option value="">-- Select Special Badge --</option>
+                    <option value="Lead Organizer">Lead Organizer</option>
+                    <option value="Campus Leader">Campus Leader</option>
+                    <option value="Master Recycler">Master Recycler</option>
+                    <option value="Eco Hero">Eco Hero</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Teacher Commendation Note</label>
+                <input type="text" id="awardTeacherNote" placeholder="e.g. Exceptional leadership in tree drive" required>
+              </div>
+              <button type="submit" class="btn btn-primary glow-btn full-width"><i class="fa-solid fa-circle-check"></i> Award Commendation & Points</button>
+            </form>
+          </div>
+
+          <!-- Donation Verification Console -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-hand-holding-heart text-purple"></i> Donation Verification Console</h3>
+            </div>
+            <div class="admin-table-wrapper">
+              <table class="rankings-table">
+                <thead>
+                  <tr>
+                    <th>Donor</th>
+                    <th>Item</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="teacherDonationsBody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: STUDENT OVERVIEW & DASHBOARD -->
+      <section id="overview" class="tab-pane">
+        <div class="dashboard-grid">
+          <div class="dash-column left">
+            <div class="glass-card profile-summary-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-user-graduate"></i> Eco-Warrior Status</h3>
+                <span class="db-status-tag"><i class="fa-solid fa-database"></i> MongoDB Active</span>
+              </div>
+              <div class="profile-hero">
+                <div class="avatar-ring glow-emerald">
+                  <span id="profileAvatar">🌱</span>
+                </div>
+                <div class="profile-meta">
+                  <h2 id="profileName">Student Leader</h2>
+                  <span class="grade-tag" id="profileGrade">Grade 10</span>
+                  <div class="rank-badge" id="profileLevel">Eco Seedling</div>
+                </div>
+              </div>
+
+              <div class="level-progress-wrapper">
+                <div class="progress-info">
+                  <span>Current Tier Progress</span>
+                  <span id="progressPercent">0% to Apprentice</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill gradient-fill" id="levelProgressFill" style="width: 0%;"></div>
+                </div>
+                <div class="progress-nodes">
+                  <span class="node active current">Seedling</span>
+                  <span class="node">Apprentice</span>
+                  <span class="node">Guardian</span>
+                  <span class="node">Champion</span>
+                </div>
+              </div>
+
+              <div class="mini-stats-grid">
+                <div class="mini-stat">
+                  <i class="fa-solid fa-bolt text-gold"></i>
+                  <h4 id="profilePoints">0</h4>
+                  <p>Eco Points</p>
+                </div>
+                <div class="mini-stat">
+                  <i class="fa-solid fa-clock text-cyan"></i>
+                  <h4 id="profileHours">0</h4>
+                  <p>Volunteer Hrs</p>
+                </div>
+                <div class="mini-stat">
+                  <i class="fa-solid fa-tree text-green"></i>
+                  <h4 id="profileTrees">0</h4>
+                  <p>Trees Planted</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card action-banner-card gradient-border">
+              <div class="action-banner-content">
+                <span class="arcade-tag"><i class="fa-solid fa-gamepad"></i> Mini-Game Ready</span>
+                <h3>Waste Sorting Eco Arcade</h3>
+                <p>Test your recycling skills! Sort items into correct bins to earn instant Eco-Points.</p>
+                <button class="btn btn-primary glow-btn" id="startArcadeBtn"><i class="fa-solid fa-play"></i> Play Waste Arcade (+50 Pts)</button>
+              </div>
+              <div class="arcade-illustration">
+                <i class="fa-solid fa-recycle trash-spin-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-column right">
+            <div class="glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-bolt-lightning"></i> Live Eco Activity Log</h3>
+                <button class="btn btn-sm btn-secondary" id="refreshActivityBtn"><i class="fa-solid fa-rotate-right"></i></button>
+              </div>
+              <ul class="activity-timeline" id="activityTimeline">
+                <!-- Dynamically populated -->
+              </ul>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-bullhorn"></i> Spotlight Initiatives</h3>
+              </div>
+              <div class="spotlight-slider" id="spotlightContainer">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WASTE MANAGEMENT & ARCADE -->
+      <section id="waste" class="tab-pane">
+        <div class="section-title-wrapper flex-between">
+          <div>
+            <h2><i class="fa-solid fa-recycle text-teal"></i> Waste Management Campaigns</h2>
+            <p>Participate in campus recycling drives, e-waste audits, and plastic reduction challenges.</p>
+          </div>
+          <button class="btn btn-primary" id="openCreateCampaignBtn"><i class="fa-solid fa-plus"></i> Create Campaign</button>
+        </div>
+
+        <div class="waste-grid">
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-bars-progress"></i> Active Recycling Drives</h3>
+            </div>
+            <div class="campaigns-list" id="wasteCampaignsList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div class="glass-card arcade-container">
+            <div class="arcade-header">
+              <div>
+                <h3><i class="fa-solid fa-gamepad text-gold"></i> Waste Segregation Arcade</h3>
+                <p>Click or drag items to the correct bin before time runs out!</p>
+              </div>
+              <div class="arcade-scoreboard">
+                <div class="score-pill">Score: <span id="arcadeScore">0</span></div>
+                <div class="time-pill"><i class="fa-solid fa-stopwatch"></i> <span id="arcadeTimer">30</span>s</div>
+              </div>
+            </div>
+
+            <div class="arcade-play-area">
+              <div class="current-item-box" id="currentItemBox">
+                <span class="item-emoji" id="currentItemEmoji">🍾</span>
+                <span class="item-name" id="currentItemName">Plastic Bottle</span>
+                <span class="drag-hint">Click the correct bin below!</span>
+              </div>
+
+              <div class="bins-grid">
+                <button class="bin-card plastic-bin" data-type="Plastic">
+                  <i class="fa-solid fa-bottle-water"></i>
+                  <span>Plastics</span>
+                </button>
+                <button class="bin-card organic-bin" data-type="Organic">
+                  <i class="fa-solid fa-apple-whole"></i>
+                  <span>Compost / Bio</span>
+                </button>
+                <button class="bin-card ewaste-bin" data-type="E-Waste">
+                  <i class="fa-solid fa-microchip"></i>
+                  <span>E-Waste</span>
+                </button>
+                <button class="bin-card paper-bin" data-type="Paper">
+                  <i class="fa-regular fa-newspaper"></i>
+                  <span>Paper & Cardboard</span>
+                </button>
+              </div>
+            </div>
+            <div class="arcade-footer">
+              <button class="btn btn-success glow-btn" id="arcadeStartBtn"><i class="fa-solid fa-play"></i> Start Challenge</button>
+              <span class="game-reward-note">Earn up to <strong>+50 Eco Points</strong> per round!</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TREE PLANTATION & SAPLING TRACKER -->
+      <section id="trees" class="tab-pane">
+        <div class="section-title-wrapper flex-between">
+          <div>
+            <h2><i class="fa-solid fa-tree text-green"></i> Tree Plantation Drives & Adoption Registry</h2>
+            <p>Adopt, water, and nurture saplings planted across school grounds!</p>
+          </div>
+          <button class="btn btn-primary" id="plantNewTreeBtn"><i class="fa-solid fa-seedling"></i> Plant New Sapling</button>
+        </div>
+
+        <div class="tree-grid" id="treeGrid">
+          <!-- Dynamically populated tree cards -->
+        </div>
+      </section>
+
+      <!-- TAB 4: DONATION DRIVES -->
+      <section id="donations" class="tab-pane">
+        <div class="section-title-wrapper">
+          <h2><i class="fa-solid fa-hand-holding-heart text-purple"></i> School Welfare Donation Drives</h2>
+          <p>Pass on textbooks, school uniforms, and sports gear to fellow students in need.</p>
+        </div>
+
+        <div class="donation-layout">
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-gift"></i> Make a Donation Pledge</h3>
+            </div>
+            <form id="donationForm" class="styled-form">
+              <div class="form-group">
+                <label>Select Item Category</label>
+                <select id="donateItemType" required>
+                  <option value="Textbooks & Study Material">Textbooks & Reference Books</option>
+                  <option value="School Uniforms & Blazers">School Uniforms & Blazers</option>
+                  <option value="Sports Gear & Equipment">Sports Gear & Rackets</option>
+                  <option value="Stationary & Art Kits">Stationary & Art Kits</option>
+                  <option value="Electronics & Calculators">Electronics & Calculators</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Item Description & Quantity</label>
+                <input type="text" id="donateDescription" placeholder="e.g. 3 Grade 10 Science Textbooks" required>
+              </div>
+              <div class="form-group">
+                <label>Target Drive</label>
+                <select id="donateDrive">
+                  <option value="Annual Book Pass-It-On">Annual Book Pass-It-On</option>
+                  <option value="Uniform Welfare Bank">Uniform Welfare Bank</option>
+                  <option value="Sports For All Campaign">Sports For All Campaign</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Drop-Off Location</label>
+                <select id="donateLocation">
+                  <option value="Main Library Desk A">Main Library Desk A</option>
+                  <option value="Student Welfare Room 102">Student Welfare Room 102</option>
+                  <option value="Sports Complex Office">Sports Complex Office</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary glow-btn full-width"><i class="fa-solid fa-paper-plane"></i> Submit Pledge (+10 Pts per item)</button>
+            </form>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-receipt"></i> Recent Donation Pledges</h3>
+            </div>
+            <div class="donations-list" id="donationsList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EVENTS & VOLUNTEER REGISTRATION -->
+      <section id="events" class="tab-pane">
+        <div class="section-title-wrapper flex-between">
+          <div>
+            <h2><i class="fa-solid fa-calendar-check text-gold"></i> Initiative Events & Volunteer Sign-Up</h2>
+            <p>Register for upcoming eco-drives or host a new student event!</p>
+          </div>
+          <button class="btn btn-primary" id="openCreateEventModalBtn"><i class="fa-solid fa-calendar-plus"></i> Create New Event</button>
+        </div>
+
+        <div class="filter-bar glass-card">
+          <div class="filter-group">
+            <button class="filter-chip active" data-filter="all">All Events</button>
+            <button class="filter-chip" data-filter="Waste Management">Waste Mgmt</button>
+            <button class="filter-chip" data-filter="Tree Plantation">Tree Drives</button>
+            <button class="filter-chip" data-filter="Donation Drive">Donations</button>
+          </div>
+        </div>
+
+        <div class="events-grid" id="eventsGrid">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- TAB 6: LEADERBOARDS & ACHIEVEMENTS -->
+      <section id="leaderboard" class="tab-pane">
+        <div class="section-title-wrapper">
+          <h2><i class="fa-solid fa-trophy text-gold"></i> Eco Champions & Class Leaderboards</h2>
+          <p>Celebrate top eco-contributors and friendly grade-level competition!</p>
+        </div>
+
+        <div class="leaderboard-grid">
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-medal text-gold"></i> Top Individual Eco Champions</h3>
+            </div>
+
+            <div class="podium-container" id="podiumContainer">
+              <!-- Dynamically populated -->
+            </div>
+
+            <div class="rankings-table-wrapper">
+              <table class="rankings-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Badges</th>
+                    <th>Eco Points</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-school text-cyan"></i> Inter-Class Championship</h3>
+            </div>
+            <div class="class-standings" id="classStandings">
+              <!-- Dynamically populated -->
+            </div>
+
+            <div class="trophy-room">
+              <h4 class="sub-header"><i class="fa-solid fa-shield-halved"></i> Achievement Badges</h4>
+              <div class="badges-grid" id="badgesGrid">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: CERTIFICATE GENERATOR -->
+      <section id="certificates" class="tab-pane">
+        <div class="section-title-wrapper">
+          <h2><i class="fa-solid fa-award text-gold"></i> Official Participation Certificate Generator</h2>
+          <p>Generate, customize, and download official verified school eco-certificates.</p>
+        </div>
+
+        <div class="cert-layout">
+          <div class="glass-card cert-controls-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-sliders"></i> Certificate Details</h3>
+            </div>
+            <form id="certForm" class="styled-form">
+              <div class="form-group">
+                <label>Student Full Name</label>
+                <input type="text" id="certStudentName" placeholder="Enter student name" value="Student Leader" required>
+              </div>
+              <div class="form-group">
+                <label>Event / Initiative Title</label>
+                <input type="text" id="certEventTitle" placeholder="Enter initiative name" value="School Eco Welfare Drive" required>
+              </div>
+              <div class="form-group">
+                <label>Participation Role</label>
+                <input type="text" id="certRole" value="Eco Volunteer Participant" required>
+              </div>
+              <div class="form-group">
+                <label>Points Earned</label>
+                <input type="number" id="certPoints" value="50" required>
+              </div>
+              <div class="form-group">
+                <label>Issue Date</label>
+                <input type="date" id="certDate" value="2026-08-09" required>
+              </div>
+              <div class="btn-group-stacked">
+                <button type="button" class="btn btn-primary glow-btn" id="updateCertBtn"><i class="fa-solid fa-rotate"></i> Update Preview</button>
+                <button type="button" class="btn btn-success" id="downloadCertBtn"><i class="fa-solid fa-download"></i> Download High-Res PNG</button>
+                <button type="button" class="btn btn-secondary" id="printCertBtn"><i class="fa-solid fa-print"></i> Print Certificate</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="glass-card cert-preview-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-eye"></i> Live Certificate Preview</h3>
+              <span class="verified-seal"><i class="fa-solid fa-circle-check"></i> Official Watermark</span>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="certCanvas" width="900" height="630"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DIALOGS -->
+
+  <!-- Modal 1: Create Event Modal -->
+  <dialog id="createEventModal" class="custom-dialog">
+    <div class="dialog-content glass-card">
+      <div class="dialog-header">
+        <h3><i class="fa-solid fa-calendar-plus"></i> Create Eco Initiative Event</h3>
+        <button class="close-dialog-btn" id="closeEventModalBtn">&times;</button>
+      </div>
+      <form id="createEventForm" class="styled-form">
+        <input type="hidden" id="editEventId" value="">
+        <div class="form-group">
+          <label>Event Title</label>
+          <input type="text" id="eventTitle" placeholder="e.g. Bio-Park Cleanup & Composting" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="eventCategory" required>
+              <option value="Tree Plantation">Tree Plantation</option>
+              <option value="Waste Management">Waste Management</option>
+              <option value="Donation Drive">Donation Drive</option>
+              <option value="Community Welfare">Community Welfare</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Points Reward</label>
+            <input type="number" id="eventPoints" value="50" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="eventDate" required>
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="text" id="eventTime" placeholder="10:00 AM" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="eventLocation" placeholder="e.g. Main Playground" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="eventDesc" rows="3" placeholder="Explain what volunteers will be doing..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary glow-btn full-width" id="saveEventSubmitBtn"><i class="fa-solid fa-check"></i> Publish Event Program</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal 2: Volunteer Sign Up Modal -->
+  <dialog id="volunteerModal" class="custom-dialog">
+    <div class="dialog-content glass-card">
+      <div class="dialog-header">
+        <h3><i class="fa-solid fa-id-badge"></i> Volunteer Registration</h3>
+        <button class="close-dialog-btn" id="closeVolunteerModalBtn">&times;</button>
+      </div>
+      <form id="volunteerForm" class="styled-form">
+        <input type="hidden" id="volunteerEventId">
+        <div class="event-summary-box" id="volunteerEventSummary">
+          <!-- Summary info -->
+        </div>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="volunteerStudentName" value="Student Leader" required>
+        </div>
+        <div class="form-group">
+          <label>Select Volunteer Role</label>
+          <select id="volunteerRole" required>
+            <option value="General Volunteer">General Volunteer Helper</option>
+            <option value="Team Captain / Lead">Team Captain / Lead</option>
+            <option value="Logistics & Tools Inspector">Logistics & Tools Inspector</option>
+            <option value="Social Media & Event Reporter">Social Media & Event Reporter</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success glow-btn full-width"><i class="fa-solid fa-user-plus"></i> Confirm Registration (+Points)</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal 3: Plant Sapling Modal -->
+  <dialog id="plantTreeModal" class="custom-dialog">
+    <div class="dialog-content glass-card">
+      <div class="dialog-header">
+        <h3><i class="fa-solid fa-seedling"></i> Plant a New Sapling</h3>
+        <button class="close-dialog-btn" id="closePlantTreeModalBtn">&times;</button>
+      </div>
+      <form id="plantTreeForm" class="styled-form">
+        <div class="form-group">
+          <label>Tree Species</label>
+          <input type="text" id="plantTreeSpecies" placeholder="e.g. Neem (Azadirachta indica)" required>
+        </div>
+        <div class="form-group">
+          <label>Campus Location</label>
+          <input type="text" id="plantTreeLocation" placeholder="e.g. Science Block Garden Bed A" required>
+        </div>
+        <button type="submit" class="btn btn-primary glow-btn full-width"><i class="fa-solid fa-tree"></i> Register Tree (+30 Pts)</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal 4: Create Waste Campaign Modal -->
+  <dialog id="createCampaignModal" class="custom-dialog">
+    <div class="dialog-content glass-card">
+      <div class="dialog-header">
+        <h3><i class="fa-solid fa-recycle"></i> Create Waste Campaign</h3>
+        <button class="close-dialog-btn" id="closeCampaignModalBtn">&times;</button>
+      </div>
+      <form id="createCampaignForm" class="styled-form">
+        <div class="form-group">
+          <label>Campaign Title</label>
+          <input type="text" id="campaignTitle" placeholder="e.g. Plastic Bottle Drive" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Waste Type</label>
+            <select id="campaignType" required>
+              <option value="Plastic">Plastic</option>
+              <option value="Paper">Paper & Cardboard</option>
+              <option value="E-Waste">E-Waste</option>
+              <option value="Organic">Organic Compost</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Target (Kg)</label>
+            <input type="number" id="campaignTarget" placeholder="100" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" id="campaignEndDate" required>
+        </div>
+        <button type="submit" class="btn btn-primary glow-btn full-width"><i class="fa-solid fa-bullhorn"></i> Publish Campaign</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
